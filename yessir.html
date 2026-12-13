@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akaun Helper - Jurnal, Lejar & Imbangan Duga</title>
+<style>
+  :root{
+    --bg:#f3f6f4; --paper:#ffffff; --ink:#1d2b27; --muted:#5d6f69;
+    --rule:#c9d6d1; --accent:#0f6b57; --accent-ink:#ffffff;
+    --bad:#b3261e; --good:#0f6b57; --hl:#e3f1ec;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141a18; --paper:#1c2421; --ink:#e6efeb; --muted:#93a59e;
+      --rule:#33423d; --accent:#4cc3a4; --accent-ink:#0b1512;
+      --bad:#ff8a80; --good:#4cc3a4; --hl:#22312c;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;line-height:1.5}
+  header{padding:28px 20px 12px;max-width:980px;margin:0 auto}
+  h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:1.9rem;letter-spacing:.2px}
+  header p{margin:4px 0 0;color:var(--muted)}
+  main{max-width:980px;margin:0 auto;padding:0 20px 60px}
+  nav{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+  nav button{padding:9px 16px;border:1px solid var(--rule);background:var(--paper);
+    color:var(--ink);border-radius:6px;cursor:pointer;font-size:.95rem}
+  nav button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  section{display:none;background:var(--paper);border:1px solid var(--rule);
+    border-radius:8px;padding:20px}
+  section.on{display:block}
+  h2{margin:0 0 12px;font-family:Georgia,serif;font-size:1.3rem}
+  .form{display:grid;grid-template-columns:130px 1fr 110px 110px;gap:8px;margin-bottom:8px}
+  .form2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:16px}
+  input{padding:9px;border:1px solid var(--rule);border-radius:6px;
+    background:var(--bg);color:var(--ink);font-size:.95rem;width:100%}
+  .btn{padding:9px 16px;border:0;border-radius:6px;background:var(--accent);
+    color:var(--accent-ink);cursor:pointer;font-size:.95rem}
+  .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+  .wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left}
+  th{font-weight:600;color:var(--muted);font-size:.85rem}
+  td.n,th.n{text-align:right}
+  tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+  .x{background:none;border:0;color:var(--bad);cursor:pointer;font-size:1rem}
+  .status{margin-top:14px;padding:12px 14px;border-radius:6px;font-weight:600;background:var(--hl)}
+  .status.bad{color:var(--bad)} .status.good{color:var(--good)}
+  .acc{border:1px solid var(--rule);border-radius:6px;margin-bottom:14px;overflow:hidden}
+  .acc h3{margin:0;padding:8px 12px;background:var(--hl);font-size:1rem}
+  .empty{color:var(--muted);padding:20px 0}
+  @media(max-width:640px){.form{grid-template-columns:1fr 1fr}.form2{grid-template-columns:1fr}}
+  @media print{nav,.tools,.form,.form2,.x,header p{display:none}
+    section{display:block!important;border:0} body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Akaun Helper</h1>
+  <p>Key in the journal once. The ledger and trial balance (imbangan duga) build themselves.</p>
+</header>
+<main>
+  <nav id="tabs">
+    <button data-t="j" class="on">Jurnal</button>
+    <button data-t="l">Lejar</button>
+    <button data-t="tb">Imbangan Duga</button>
+  </nav>
+
+  <section id="j" class="on">
+    <h2>Jurnal (Journal)</h2>
+    <div class="form">
+      <input id="d" type="date" aria-label="Date">
+      <input id="a" list="accs" placeholder="Account name, e.g. Tunai / Cash" aria-label="Account">
+      <input id="dr" type="number" min="0" step="0.01" placeholder="Debit (Dr)" aria-label="Debit">
+      <input id="cr" type="number" min="0" step="0.01" placeholder="Credit (Cr)" aria-label="Credit">
+    </div>
+    <div class="form2">
+      <input id="n" placeholder="Narration (optional), e.g. Modal permulaan" aria-label="Narration">
+      <button class="btn" id="add">Add line</button>
+    </div>
+    <datalist id="accs"></datalist>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Account</th><th>Narration</th><th class="n">Dr (RM)</th><th class="n">Cr (RM)</th><th></th></tr></thead>
+        <tbody id="jb"></tbody>
+        <tfoot id="jf"></tfoot>
+      </table>
+    </div>
+    <div class="tools">
+      <button class="btn alt" id="demo">Load sample data</button>
+      <button class="btn alt" id="clear">Clear all</button>
+    </div>
+  </section>
+
+  <section id="l">
+    <h2>Buku Lejar (Ledger)</h2>
+    <div id="lg"></div>
+  </section>
+
+  <section id="tb">
+    <h2>Imbangan Duga (Trial Balance)</h2>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Account</th><th class="n">Debit (RM)</th><th class="n">Credit (RM)</th></tr></thead>
+        <tbody id="tbb"></tbody>
+        <tfoot id="tbf"></tfoot>
+      </table>
+    </div>
+    <div id="st" class="status"></div>
+    <div class="tools">
+      <button class="btn" id="csv">Download CSV</button>
+      <button class="btn alt" id="print">Print</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const KEY = "akaun-helper-v1";
+const DEFAULTS = ["Tunai / Cash","Bank","Penghutang / Debtors","Pemiutang / Creditors","Modal / Capital",
+  "Jualan / Sales","Belian / Purchases","Stok / Inventory","Sewa / Rent","Gaji / Salaries",
+  "Ambilan / Drawings","Peralatan / Equipment","Pinjaman / Loan"];
+let rows = [];
+try { rows = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { rows = []; }
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-MY", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} };
+
+function balances() {
+  const m = {};
+  rows.forEach(r => { (m[r.acc] = m[r.acc] || []).push(r); });
+  return m;
+}
+
+function render() {
+  // datalist
+  const names = [...new Set([...DEFAULTS, ...rows.map(r => r.acc)])];
+  $("accs").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+
+  // journal
+  const td = rows.reduce((s, r) => s + r.dr, 0), tc = rows.reduce((s, r) => s + r.cr, 0);
+  $("jb").innerHTML = rows.length ? rows.map((r, i) =>
+    `<tr><td>${esc(r.date)}</td><td>${esc(r.acc)}</td><td>${esc(r.note)}</td>
+     <td class="n">${r.dr ? fmt(r.dr) : ""}</td><td class="n">${r.cr ? fmt(r.cr) : ""}</td>
+     <td><button class="x" data-i="${i}" aria-label="Delete line">✕</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty">No entries yet. Add your first line above, or load the sample data.</td></tr>`;
+  $("jf").innerHTML = rows.length ? `<tr><td colspan="3">Total</td><td class="n">${fmt(td)}</td><td class="n">${fmt(tc)}</td><td></td></tr>` : "";
+
+  // ledger + trial balance
+  const m = balances(), accs = Object.keys(m).sort();
+  $("lg").innerHTML = accs.length ? accs.map(a => {
+    const L = m[a], d = L.reduce((s, r) => s + r.dr, 0), c = L.reduce((s, r) => s + r.cr, 0), net = d - c;
+    return `<div class="acc"><h3>${esc(a)}</h3><div class="wrap"><table>
+      <thead><tr><th>Date</th><th>Narration</th><th class="n">Dr</th><th class="n">Cr</th></tr></thead>
+      <tbody>${L.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.note)}</td>
+        <td class="n">${r.dr ? fmt(r.dr) : ""}</td><td class="n">${r.cr ? fmt(r.cr) : ""}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="2">Balance c/d (${net >= 0 ? "Debit" : "Credit"})</td>
+        <td class="n">${net >= 0 ? fmt(net) : ""}</td><td class="n">${net < 0 ? fmt(-net) : ""}</td></tr></tfoot>
+      </table></div></div>`;
+  }).join("") : `<p class="empty">The ledger fills in once you add journal lines.</p>`;
+
+  let TD = 0, TC = 0;
+  $("tbb").innerHTML = accs.length ? accs.map(a => {
+    const net = m[a].reduce((s, r) => s + r.dr - r.cr, 0);
+    if (net >= 0) TD += net; else TC += -net;
+    return `<tr><td>${esc(a)}</td><td class="n">${net > 0 ? fmt(net) : ""}</td><td class="n">${net < 0 ? fmt(-net) : ""}</td></tr>`;
+  }).join("") : `<tr><td colspan="3" class="empty">Add journal lines to see the trial balance.</td></tr>`;
+  $("tbf").innerHTML = accs.length ? `<tr><td>Total</td><td class="n">${fmt(TD)}</td><td class="n">${fmt(TC)}</td></tr>` : "";
+
+  const diff = Math.round((TD - TC) * 100) / 100, st = $("st");
+  if (!accs.length) { st.textContent = "Nothing to check yet."; st.className = "status"; }
+  else if (diff === 0) { st.textContent = "Balanced: total debit equals total credit."; st.className = "status good"; }
+  else {
+    st.textContent = `Not balanced. ${diff > 0 ? "Debit" : "Credit"} is higher by RM ${fmt(Math.abs(diff))}. Check for a missing entry, a wrong side, or a typo.`;
+    st.className = "status bad";
+  }
+  save();
+}
+
+$("add").onclick = () => {
+  const acc = $("a").value.trim(), dr = parseFloat($("dr").value) || 0, cr = parseFloat($("cr").value) || 0;
+  if (!acc) { $("a").focus(); return; }
+  if (!dr && !cr) { $("dr").focus(); return; }
+  rows.push({date: $("d").value || "-", acc, note: $("n").value.trim(), dr, cr});
+  ["a","dr","cr","n"].forEach(i => $(i).value = "");
+  $("a").focus(); render();
+};
+["a","dr","cr","n"].forEach(i => $(i).addEventListener("keydown", e => { if (e.key === "Enter") $("add").click(); }));
+
+$("jb").onclick = e => {
+  const b = e.target.closest(".x"); if (!b) return;
+  rows.splice(+b.dataset.i, 1); render();
+};
+$("clear").onclick = () => { if (rows.length && confirm("Delete all entries?")) { rows = []; render(); } };
+$("demo").onclick = () => {
+  const s = [
+    ["Tunai / Cash",50000,0,"Modal permulaan"],["Modal / Capital",0,50000,"Modal permulaan"],
+    ["Belian / Purchases",12000,0,"Beli stok secara tunai"],["Tunai / Cash",0,12000,"Beli stok secara tunai"],
+    ["Penghutang / Debtors",8000,0,"Jual secara kredit"],["Jualan / Sales",0,8000,"Jual secara kredit"],
+    ["Sewa / Rent",1500,0,"Bayar sewa"],["Tunai / Cash",0,1500,"Bayar sewa"]];
+  rows = s.map(x => ({date: "2026-12-01", acc: x[0], dr: x[1], cr: x[2], note: x[3]})); render();
+};
+
+$("tabs").onclick = e => {
+  const t = e.target.dataset.t; if (!t) return;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t));
+};
+
+$("csv").onclick = () => {
+  const m = balances(), out = [["Account","Debit","Credit"]];
+  Object.keys(m).sort().forEach(a => {
+    const net = m[a].reduce((s, r) => s + r.dr - r.cr, 0);
+    out.push([`"${a.replace(/"/g, '""')}"`, net > 0 ? net.toFixed(2) : "", net < 0 ? (-net).toFixed(2) : ""]);
+  });
+  const url = URL.createObjectURL(new Blob([out.map(r => r.join(",")).join("\n")], {type: "text/csv"}));
+  const a = document.createElement("a"); a.href = url; a.download = "imbangan-duga.csv"; a.click();
+  URL.revokeObjectURL(url);
+};
+$("print").onclick = () => window.print();
+
+$("d").value = new Date().toISOString().slice(0, 10);
+render();
+</script>
+</body>
+</html>
